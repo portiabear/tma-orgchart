@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<style>
+  :root {
+    --gold: #B8960C;
+    --gold-light: #D4AF37;
+    --gold-pale: #F5EDD0;
+    --ink: #1A1209;
+    --ink-mid: #3D2E10;
+    --ink-light: #6B5230;
+    --cream: #FAF6EC;
+    --cream-dark: #F0E8D0;
+    --red-seal: #8B1A1A;
+    --gray-line: #C8B880;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    font-family: 'Noto Sans CJK TC', 'WenQuanYi Micro Hei', 'Microsoft JhengHei', sans-serif;
+    color: var(--ink);
+    padding: 28px 24px 40px;
+  }
+  .page-header { text-align: center; margin-bottom: 28px; }
+  .page-header::before, .page-header::after {
+    content: ''; display: block; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    margin: 8px auto; width: 90%;
+  }
+  .org-title {
+    font-family: 'Noto Serif CJK TC', 'AR PL UMing TW', 'Microsoft JhengHei', serif;
+    font-size: 26px; font-weight: 700; letter-spacing: 3px; color: var(--ink); line-height: 1.7;
+  }
+  .org-subtitle { font-size: 16px; color: var(--ink-light); letter-spacing: 1px; margin-top: 6px; }
+
+  .tree { display: flex; flex-direction: column; align-items: center; }
+
+  .node-top {
+    background: linear-gradient(135deg, var(--ink) 0%, var(--ink-mid) 100%);
+    border: 2px solid var(--gold-light); border-radius: 4px;
+    padding: 20px 26px; width: 100%; color: #F5EDD0; text-align: center;
+    box-shadow: 0 4px 16px rgba(26,18,9,0.25), 0 0 0 4px var(--gold-pale);
+  }
+  .node-top .node-label {
+    font-family: 'Noto Serif CJK TC', 'AR PL UMing TW', serif;
+    font-size: 22px; font-weight: 700; letter-spacing: 2px; color: var(--gold-light); line-height: 1.7;
+  }
+  .node-top .node-size { font-size: 17px; color: var(--gold-pale); margin-top: 8px; letter-spacing: 1px; }
+  .node-members { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .member-tag {
+    background: rgba(212,175,55,0.18); border: 1px solid var(--gold-light);
+    border-radius: 2px; padding: 5px 12px; font-size: 15px; color: var(--gold-pale); letter-spacing: 0.5px;
+  }
+  .node-roles {
+    display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 12px;
+    padding-top: 12px; border-top: 1px solid rgba(212,175,55,0.3);
+  }
+  .role-item { font-size: 15px; color: rgba(245,237,208,0.8); letter-spacing: 0.5px; }
+  .role-item strong { color: var(--gold-light); display: block; font-size: 16px; }
+
+  .connector-v { width: 2px; height: 30px; background: linear-gradient(to bottom, var(--gold-light), var(--gray-line)); position: relative; }
+  .connector-v::after {
+    content: ''; position: absolute; bottom: -5px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 10px; background: var(--gold-light); border-radius: 50%;
+  }
+  .secretariat-badge {
+    background: var(--cream-dark); border: 1px dashed var(--gold);
+    border-radius: 3px; padding: 8px 20px; font-size: 15px; color: var(--ink-mid); letter-spacing: 1px;
+    margin: 12px 0 14px; text-align: center;
+  }
+  .secretariat-badge strong { color: var(--ink); font-weight: 700; }
+
+  .h-bar-wrap { width: 100%; position: relative; display: flex; justify-content: center; }
+  .h-bar { position: absolute; top: 0; left: 50%; transform: translateX(-50%); height: 2px; width: 50%; background: var(--gray-line); }
+
+  .sub-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px; width: 100%; margin-top: 0;
+  }
+
+  .node-card { display: flex; flex-direction: column; align-items: center; }
+  .node-card::before { content: ''; display: block; width: 2px; height: 20px; background: var(--gray-line); }
+  .card-inner { width: 100%; border-radius: 4px; overflow: hidden; box-shadow: 0 3px 12px rgba(26,18,9,0.12); border: 1px solid var(--gray-line); }
+  .card-header { padding: 14px 16px; text-align: center; }
+  .card-header .card-num { font-size: 14px; letter-spacing: 1px; opacity: 0.85; margin-bottom: 4px; }
+  .card-header .card-title {
+    font-family: 'Noto Serif CJK TC', 'AR PL UMing TW', serif;
+    font-size: 19px; font-weight: 700; letter-spacing: 2px; line-height: 1.5;
+  }
+  .card-body { background: white; padding: 14px 16px; }
+  .duty-list { list-style: none; padding: 0; }
+  .duty-list li {
+    font-size: 15px; color: var(--ink-mid); padding: 7px 0 7px 18px;
+    position: relative; line-height: 1.65; border-bottom: 1px solid #F0E8D0;
+  }
+  .duty-list li:last-child { border-bottom: none; }
+  .duty-list li::before { content: '◆'; position: absolute; left: 0; font-size: 8px; top: 11px; }
+
+  .card-a .card-header { background: linear-gradient(135deg, #1A3A5C, #1F4E80); }
+  .card-a .card-header .card-num, .card-a .card-header .card-title { color: #D4E8F5; }
+  .card-a .duty-list li::before { color: #1A3A5C; }
+  .card-b .card-header { background: linear-gradient(135deg, #1A5F6B, #1E7A8A); }
+  .card-b .card-header .card-num, .card-b .card-header .card-title { color: #D4F0F5; }
+  .card-b .duty-list li::before { color: #1A5F6B; }
+  .card-c .card-header { background: linear-gradient(135deg, #4A3520, #6B4C2A); }
+  .card-c .card-header .card-num, .card-c .card-header .card-title { color: #F5EDD0; }
+  .card-c .duty-list li::before { color: #6B4C2A; }
+  .card-d .card-header { background: linear-gradient(135deg, var(--red-seal), #A52020); }
+  .card-d .card-header .card-num, .card-d .card-header .card-title { color: #F5DDDD; }
+  .card-d .duty-list li::before { color: var(--red-seal); }
+
+  .footer-note {
+    margin-top: 28px; text-align: center; font-size: 14px; color: var(--ink-light);
+    letter-spacing: 0.5px; line-height: 1.9; border-top: 1px solid var(--gray-line);
+    padding-top: 14px; width: 100%;
+  }
+</style>
+</head>
+<body>
+<div style="display:flex;flex-direction:column;align-items:center;">
+  <div class="page-header" style="width:100%">
+    <div class="org-title">美容醫學案例審認、課程訓練暨診所認證委員會<span style="font-size:16px;color:var(--ink-light);margin-left:8px;font-weight:400;letter-spacing:1px;">（名稱未定）</span></div>
+    <div class="org-subtitle">組織架構圖　｜　中華民國醫師公會全國聯合會</div>
+  </div>
+  <div class="tree" style="width:100%">
+    <div class="node-top">
+      <div class="node-label">美容醫學案例審認、課程訓練暨診所認證委員會<span style="font-size:13px;color:rgba(245,237,208,0.55);margin-left:8px;font-weight:400;letter-spacing:1px;">（名稱未定）</span></div>
+      <div class="node-size">委員至少 29 人　｜　由全聯會理事長遴聘</div>
+      <div class="node-members">
+        <span class="member-tag">特管辦法第26條部定專科醫學會代表</span>
+        <span class="member-tag">美容醫學相關學協會推薦代表</span>
+        <span class="member-tag">全聯會推派代表</span>
+      </div>
+      <div class="node-roles">
+        <div class="role-item"><strong>召集委員</strong>1 人　全聯會理事長指派</div>
+        <div class="role-item"><strong>副召集委員</strong>2 人　全聯會理事長指派</div>
+        <div class="role-item"><strong>全聯會秘書處</strong>承辦行政事務</div>
+      </div>
+    </div>
+    <div class="connector-v"></div>
+    <div class="secretariat-badge">承辦單位：<strong>全聯會秘書處</strong>　負責收件、分案、會議聯繫、證書核發、電子審查平台維運</div>
+    <div style="height:4px"></div>
+    <div class="h-bar-wrap"><div class="h-bar"></div></div>
+    <div class="sub-grid">
+      <div class="node-card">
+        <div class="card-inner card-a">
+          <div class="card-header">
+            <div class="card-num">工作小組 一</div>
+            <div class="card-title">審查小組</div>
+          </div>
+          <div class="card-body">
+            <ul class="duty-list">
+              <li>依申請案類別（P1光電／P2針劑／P3植髮；S1～S6各手術類）分項建立委員人才庫</li>
+              <li>由召集委員從人才庫中指派，每案分配 2 名委員進行共識決審查</li>
+              <li>複審案件不得由原委員重審</li>
+              <li>執行利益迴避與保密規定</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="node-card">
+        <div class="card-inner card-b">
+          <div class="card-header">
+            <div class="card-num">工作小組 二</div>
+            <div class="card-title">課程小組</div>
+          </div>
+          <div class="card-body">
+            <ul class="duty-list">
+              <li>審議非部定專科學會之開課單位資格申請（組織健全、師資合格、品質控管）</li>
+              <li>審查住院醫師訓練學分抵免申請（最高抵免 50%，核發抵免證明）</li>
+              <li>統籌全聯會線上核心基礎課程（16 小時）規劃與上架</li>
+              <li>彙整各學會課程意見、維護課程綱要</li>
+              <li>彙整各學會開課資訊並公告於全聯會專區，供醫師查詢報名</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="node-card">
+        <div class="card-inner card-c">
+          <div class="card-header">
+            <div class="card-num">工作小組 三</div>
+            <div class="card-title">認證標準小組</div>
+          </div>
+          <div class="card-body">
+            <ul class="duty-list">
+              <li>參考醫策會既有機構認證經驗，研擬美容醫學診所認證基準</li>
+              <li>邀集相關專科醫學會及美容醫學學協會共同訂定評核指標</li>
+              <li>制定認證標準操作手冊及評核表單</li>
+              <li>規劃認證標章／證書制度</li>
+              <li>提供認證標準建議至委員會討論核定</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="node-card">
+        <div class="card-inner card-d">
+          <div class="card-header">
+            <div class="card-num">工作小組 四</div>
+            <div class="card-title">認證執行小組</div>
+          </div>
+          <div class="card-body">
+            <ul class="duty-list">
+              <li>培訓訪查委員，辦理試辦評核作業</li>
+              <li>受理診所自願性認證申請，安排實地訪查</li>
+              <li>協助診所完成自我評核與改善</li>
+              <li>核發認證標章及管理認證有效期限</li>
+              <li>向認證標準小組回饋執行結果以修訂標準</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-note">
+    本委員會依衛生福利部特管辦法第27條之一、第27條之三及115年2月12日說明會決議設立，由全聯會理事長統籌。
+  </div>
+</div>
+</body>
+</html>
